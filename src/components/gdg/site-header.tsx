@@ -26,7 +26,7 @@ export function SiteHeader() {
         >
           {NAV_ITEMS.map((item, index) => {
             const isActive =
-              item.href !== "/#about" && pathname === item.href;
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Fragment key={item.id}>
                 {index > 0 ? (

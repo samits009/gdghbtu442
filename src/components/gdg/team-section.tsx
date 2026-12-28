@@ -33,9 +33,13 @@ export function TeamSection() {
     <section
       id="team"
       aria-labelledby="team-heading"
-      className="mx-auto max-w-[1360px] scroll-mt-20 border-b border-[#dfd7c7] px-6 py-16 sm:px-10 lg:px-14 lg:py-24 dark:border-[#2a2620]"
+      className="relative isolate mx-auto max-w-[1360px] scroll-mt-20 border-b border-[#dfd7c7] px-6 py-16 sm:px-10 lg:px-14 lg:py-24 dark:border-[#2a2620]"
     >
-      <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="relative mb-7 flex flex-col justify-between gap-4 pb-[min(23vw,310px)] sm:flex-row sm:items-end">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -top-16 bottom-0 -z-10 bg-[url('/images/team-background.jpg')] bg-size-[100%_auto] bg-bottom bg-no-repeat opacity-35 [mask-image:linear-gradient(to_top,transparent,black_18%,black_40%,transparent_92%)] sm:-inset-x-10 lg:-inset-x-14 lg:-top-24 dark:opacity-25"
+        />
         <div>
           <div className="mb-2 flex items-center gap-2.5">
             <span
@@ -55,10 +59,10 @@ export function TeamSection() {
         </div>
 
         <Link
-          href="/team"
+          href={activeCategory.href}
           className="inline-flex w-fit items-center gap-1.5 rounded-[2px] border border-[#dcd4c3] bg-[#f9f5ec] px-4 py-2 text-[11.5px] font-semibold tracking-[0.1em] text-[#1e1c19] uppercase transition-colors hover:bg-[#ede5d4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] dark:border-[#332e27] dark:bg-[#1b1916] dark:text-[#f3ede0] dark:hover:bg-[#26221d]"
         >
-          <span>View Full Team</span>
+          <span>View {activeCategory.label}</span>
           <ArrowUpRight className="size-3.5" />
         </Link>
       </div>

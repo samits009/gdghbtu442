@@ -169,6 +169,7 @@ export type TeamMember = {
 
 export type TeamCategory = {
   readonly id: TeamCategoryId;
+  readonly href: string;
   readonly label: string;
   readonly members: readonly TeamMember[];
 };
@@ -176,6 +177,7 @@ export type TeamCategory = {
 export const TEAM_CATEGORIES = [
   {
     id: "leads",
+    href: "/team",
     label: "Leads",
     members: [
       {
@@ -263,6 +265,7 @@ export const TEAM_CATEGORIES = [
   },
   {
     id: "members",
+    href: "/team/members",
     label: "Team Members",
     members: [
       {
@@ -350,7 +353,8 @@ export const TEAM_CATEGORIES = [
   },
   {
     id: "design",
-    label: "Design & Creator Team",
+    href: "/team/design",
+    label: "Design Team",
     members: [
       {
         id: "design-shivansh-srivastava",

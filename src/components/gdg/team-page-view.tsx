@@ -1,41 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import ProfileCard from "@/components/ProfileCard";
 import { useTheme } from "@/components/gdg/theme-provider";
 import { TEAM_CATEGORIES, type TeamCategoryId } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
-
-type TeamFilter = "all" | TeamCategoryId;
 
 function extractHandle(url: string): string {
   const match = /linkedin\.com\/in\/([^/?#]+)/i.exec(url);
   return match?.[1] ?? "gdghbtu";
 }
 
-export function TeamPageView() {
-  const [filter, setFilter] = useState<TeamFilter>("all");
+export function TeamPageView({ group }: { group: TeamCategoryId }) {
   const { isDark } = useTheme();
-
-  const allMembers = TEAM_CATEGORIES.flatMap((category) =>
-    category.members.map((member) => ({
-      ...member,
-      categoryLabel: category.label,
-    }))
-  );
-
-  const visibleMembers =
-    filter === "all"
-      ? allMembers
-      : (
-          TEAM_CATEGORIES.find((category) => category.id === filter)?.members ??
-          []
-        ).map((member) => ({
-          ...member,
-          categoryLabel:
-            TEAM_CATEGORIES.find((category) => category.id === filter)?.label ??
-            "",
-        }));
+  const active = TEAM_CATEGORIES.find((category) => category.id === group);
+  if (!active) return null;
 
   return (
     <section className="mx-auto max-w-[1360px] px-6 py-14 sm:px-10 lg:px-14 lg:py-20">
@@ -57,35 +36,17 @@ export function TeamPageView() {
           Developer Group on Campus at HBTU Kanpur.
         </p>
 
-        <div
-          role="tablist"
-          aria-label="Filter team by group"
+        <nav
+          aria-label="Team groups"
           className="mt-6 flex flex-wrap items-center gap-2.5"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === "all"}
-            onClick={() => setFilter("all")}
-            className={cn(
-              "rounded-full border px-4 py-2 text-[13px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4]",
-              filter === "all"
-                ? "border-[#4285f4] bg-[#4285f4] text-[#faf7f0] shadow-[0_4px_12px_rgba(66,133,244,0.22)]"
-                : "border-[#d6cdbb] bg-[#f9f5ec] text-[#4a443c] hover:border-[#b8ae9c] hover:bg-[#efe8d8] hover:text-[#1e1c19] dark:border-[#332e27] dark:bg-[#1b1916] dark:text-[#b7aea0] dark:hover:border-[#494238] dark:hover:bg-[#24211c] dark:hover:text-[#f3ede0]"
-            )}
-          >
-            All ({allMembers.length})
-          </button>
-
           {TEAM_CATEGORIES.map((category) => {
-            const isSelected = filter === category.id;
+            const isSelected = group === category.id;
             return (
-              <button
+              <Link
                 key={category.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setFilter(category.id)}
+                href={category.href}
+                aria-current={isSelected ? "page" : undefined}
                 className={cn(
                   "rounded-full border px-4 py-2 text-[13px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4]",
                   isSelected
@@ -94,20 +55,20 @@ export function TeamPageView() {
                 )}
               >
                 {category.label} ({category.members.length})
-              </button>
+              </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       <div className="grid grid-cols-1 justify-items-center gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {visibleMembers.map((member) => (
+        {active.members.map((member) => (
           <div key={member.id} className="w-full max-w-[300px]">
             <ProfileCard
               name={member.name}
               title={member.subtitle}
               handle={extractHandle(member.linkedinHref)}
-              status={member.categoryLabel}
+              status={active.label}
               statusColor={member.accentColor}
               avatarUrl={member.image}
               miniAvatarUrl={member.image}
