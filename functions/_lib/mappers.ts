@@ -36,6 +36,20 @@ export type MediaRow = {
   sort_order: number;
 };
 
+export type PastTeamRow = {
+  id: string;
+  cohort: string;
+  name: string;
+  role: string;
+  branch: string;
+  image: string;
+  linkedin_href: string;
+  slide: number | null;
+  announcement_url: string | null;
+  accent_color: string;
+  sort_order: number;
+};
+
 export function mapEventRow(row: EventRow) {
   let details: Record<string, unknown> | undefined;
   if (row.details_json) {
@@ -84,6 +98,22 @@ export function mapMediaRow(row: MediaRow) {
     alt: row.alt,
     title: row.title,
     subtitle: row.subtitle,
+    sortOrder: row.sort_order,
+  };
+}
+
+export function mapPastTeamRow(row: PastTeamRow) {
+  return {
+    id: row.id,
+    cohort: row.cohort,
+    name: row.name,
+    role: row.role,
+    branch: row.branch,
+    image: row.image,
+    linkedinHref: row.linkedin_href,
+    ...(row.slide !== null ? { slide: row.slide } : {}),
+    ...(row.announcement_url ? { announcementUrl: row.announcement_url } : {}),
+    accentColor: row.accent_color,
     sortOrder: row.sort_order,
   };
 }

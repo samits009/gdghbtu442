@@ -8,6 +8,10 @@ import {
   type MediaCarouselItem,
   type TeamCategory,
 } from "@/lib/site-data";
+import {
+  PAST_TEAM_COHORTS,
+  type PastTeamCohort,
+} from "@/lib/team-archive";
 
 export type LiveMediaItem = MediaCarouselItem & {
   readonly id?: string;
@@ -109,4 +113,26 @@ export function useLiveMedia(): readonly LiveMediaItem[] {
   }, []);
 
   return items;
+}
+
+export function useLiveTeamArchive(): readonly PastTeamCohort[] {
+  const [cohorts, setCohorts] =
+    useState<readonly PastTeamCohort[]>(PAST_TEAM_COHORTS);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/team-archive")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { cohorts?: PastTeamCohort[] } | null) => {
+        if (active && data?.cohorts && Array.isArray(data.cohorts)) {
+          setCohorts(data.cohorts);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return cohorts;
 }

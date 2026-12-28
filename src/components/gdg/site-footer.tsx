@@ -34,7 +34,7 @@ const FOOTER_COLUMNS = [
     barColor: "#ea4335",
     links: [
       { label: "Our Team", href: "/team" },
-      { label: "Team 2025–26", href: "/team/2025-26" },
+      { label: "Past Teams", href: "/team/archive" },
     ],
   },
   {

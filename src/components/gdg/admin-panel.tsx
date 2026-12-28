@@ -30,12 +30,14 @@ import {
 } from "lucide-react";
 import { getEventHref, isUpcomingEvent, type GdgEvent } from "@/lib/events";
 import type { TeamCategory, TeamCategoryId, TeamMember } from "@/lib/site-data";
+import type { PastTeamCohort, PastTeamMember } from "@/lib/team-archive";
 import type { LiveMediaItem } from "@/lib/live-data";
 import { compressImageToWebP } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
 type AdminTab = "events" | "team" | "media";
 type EventFilter = "all" | "upcoming" | "previous";
+type TeamAdminFilter = TeamCategoryId | "archive";
 
 const GDG_ACCENTS = [
   { label: "Blue", value: "#4285f4" },
@@ -100,6 +102,32 @@ const EMPTY_MEMBER_FORM: MemberFormState = {
   name: "",
   subtitle: "",
   linkedinHref: "",
+  accentColor: "#4285f4",
+  image: "",
+};
+
+type ArchiveMemberFormState = {
+  id: string;
+  cohort: string;
+  name: string;
+  role: string;
+  branch: string;
+  linkedinHref: string;
+  announcementUrl: string;
+  slide: string;
+  accentColor: string;
+  image: string;
+};
+
+const EMPTY_ARCHIVE_FORM: ArchiveMemberFormState = {
+  id: "",
+  cohort: "2025-26",
+  name: "",
+  role: "",
+  branch: "",
+  linkedinHref: "",
+  announcementUrl: "",
+  slide: "",
   accentColor: "#4285f4",
   image: "",
 };
@@ -338,7 +366,7 @@ export function AdminPanel() {
   const [tab, setTab] = useState<AdminTab>("events");
   const [search, setSearch] = useState("");
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
-  const [teamFilter, setTeamFilter] = useState<TeamCategoryId>("leads");
+  const [teamFilter, setTeamFilter] = useState<TeamAdminFilter>("leads");
 
   const [toast, setToast] = useState<{
     type: "ok" | "err";
@@ -347,6 +375,7 @@ export function AdminPanel() {
 
   const [events, setEvents] = useState<GdgEvent[]>([]);
   const [teamCategories, setTeamCategories] = useState<TeamCategory[]>([]);
+  const [archiveCohorts, setArchiveCohorts] = useState<PastTeamCohort[]>([]);
   const [mediaItems, setMediaItems] = useState<LiveMediaItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -359,6 +388,10 @@ export function AdminPanel() {
   const [memberForm, setMemberForm] =
     useState<MemberFormState>(EMPTY_MEMBER_FORM);
   const [editingMember, setEditingMember] = useState(false);
+
+  const [archiveForm, setArchiveForm] =
+    useState<ArchiveMemberFormState>(EMPTY_ARCHIVE_FORM);
+  const [editingArchive, setEditingArchive] = useState(false);
 
   const [mediaForm, setMediaForm] = useState<MediaFormState>(EMPTY_MEDIA_FORM);
   const [editingMedia, setEditingMedia] = useState(false);
@@ -375,9 +408,10 @@ export function AdminPanel() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [evRes, tmRes, mdRes] = await Promise.all([
+      const [evRes, tmRes, arRes, mdRes] = await Promise.all([
         fetch("/api/events"),
         fetch("/api/team"),
+        fetch("/api/team-archive"),
         fetch("/api/media"),
       ]);
       if (evRes.ok) {
@@ -387,6 +421,10 @@ export function AdminPanel() {
       if (tmRes.ok) {
         const data = (await tmRes.json()) as { categories?: TeamCategory[] };
         setTeamCategories(data.categories ?? []);
+      }
+      if (arRes.ok) {
+        const data = (await arRes.json()) as { cohorts?: PastTeamCohort[] };
+        setArchiveCohorts(data.cohorts ?? []);
       }
       if (mdRes.ok) {
         const data = (await mdRes.json()) as { items?: LiveMediaItem[] };
@@ -519,7 +557,26 @@ export function AdminPanel() {
   }, [events, eventFilter, search]);
 
   const activeTeamCategory =
-    teamCategories.find((c) => c.id === teamFilter) ?? teamCategories[0];
+    teamFilter === "archive"
+      ? undefined
+      : (teamCategories.find((c) => c.id === teamFilter) ?? teamCategories[0]);
+
+  const allArchiveMembers = useMemo(
+    () => archiveCohorts.flatMap((c) => c.members),
+    [archiveCohorts]
+  );
+
+  const visibleArchiveMembers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return allArchiveMembers;
+    return allArchiveMembers.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.role.toLowerCase().includes(q) ||
+        m.cohort.toLowerCase().includes(q) ||
+        m.branch.toLowerCase().includes(q)
+    );
+  }, [allArchiveMembers, search]);
 
   const visibleMembers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -547,8 +604,13 @@ export function AdminPanel() {
       setEventForm(EMPTY_EVENT_FORM);
       setEditingEvent(false);
     } else if (tab === "team") {
-      setMemberForm({ ...EMPTY_MEMBER_FORM, category: teamFilter });
-      setEditingMember(false);
+      if (teamFilter === "archive") {
+        setArchiveForm(EMPTY_ARCHIVE_FORM);
+        setEditingArchive(false);
+      } else {
+        setMemberForm({ ...EMPTY_MEMBER_FORM, category: teamFilter });
+        setEditingMember(false);
+      }
     } else {
       setMediaForm(EMPTY_MEDIA_FORM);
       setEditingMedia(false);
@@ -558,12 +620,15 @@ export function AdminPanel() {
 
   const handleUpload = async (
     file: File,
-    folder: "events" | "team" | "media"
+    folder: "events" | "team" | "media",
+    target?: "archive"
   ) => {
     setUploading(true);
     try {
       const url = await uploadToR2(file, folder);
-      if (folder === "events") {
+      if (target === "archive") {
+        setArchiveForm((prev) => ({ ...prev, image: url }));
+      } else if (folder === "events") {
         setEventForm((prev) => ({ ...prev, image: url }));
       } else if (folder === "team") {
         setMemberForm((prev) => ({ ...prev, image: url }));
@@ -789,6 +854,76 @@ export function AdminPanel() {
       image: member.image ?? "",
     });
     setEditingMember(true);
+    setDrawerOpen(true);
+  };
+
+  const handleSaveArchiveMember = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const slideNum = archiveForm.slide.trim()
+        ? Number(archiveForm.slide.trim())
+        : null;
+      const res = await fetch("/api/admin/team-archive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: archiveForm.id || undefined,
+          cohort: archiveForm.cohort,
+          name: archiveForm.name,
+          role: archiveForm.role,
+          branch: archiveForm.branch,
+          linkedinHref: archiveForm.linkedinHref,
+          announcementUrl: archiveForm.announcementUrl || null,
+          slide: slideNum && Number.isFinite(slideNum) ? slideNum : null,
+          accentColor: archiveForm.accentColor,
+          image: archiveForm.image,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? "Failed to save past member");
+      setDrawerOpen(false);
+      await loadAll();
+      notify("ok", editingArchive ? "Archive member updated" : "Archive member added");
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteArchiveMember = async (member: PastTeamMember) => {
+    if (!window.confirm(`Remove "${member.name}" from ${member.cohort} archive?`)) return;
+    setBusy(true);
+    try {
+      const res = await fetch(
+        `/api/admin/team-archive?id=${encodeURIComponent(member.id)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Failed to remove archive member");
+      await loadAll();
+      notify("ok", `Removed "${member.name}"`);
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const startEditArchiveMember = (member: PastTeamMember) => {
+    setArchiveForm({
+      id: member.id,
+      cohort: member.cohort,
+      name: member.name,
+      role: member.role,
+      branch: member.branch,
+      linkedinHref: member.linkedinHref,
+      announcementUrl: member.announcementUrl ?? "",
+      slide: member.slide ? String(member.slide) : "",
+      accentColor: member.accentColor,
+      image: member.image,
+    });
+    setEditingArchive(true);
     setDrawerOpen(true);
   };
 
@@ -1087,6 +1222,18 @@ export function AdminPanel() {
                   {cat.label} ({cat.members.length})
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setTeamFilter("archive")}
+                className={cn(
+                  "cursor-pointer rounded-[4px] px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                  teamFilter === "archive"
+                    ? "bg-[#1e1c19] text-[#f6f0e4] dark:bg-[#f3ede0] dark:text-[#131210]"
+                    : "text-[#5c554b] hover:bg-[#ede5d4] dark:text-[#9e9587] dark:hover:bg-[#26221d]"
+                )}
+              >
+                Past Teams ({allArchiveMembers.length})
+              </button>
             </div>
           ) : null}
         </div>
@@ -1211,7 +1358,7 @@ export function AdminPanel() {
         </div>
       ) : null}
 
-      {tab === "team" ? (
+      {tab === "team" && teamFilter !== "archive" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visibleMembers.map((member) => (
             <div
@@ -1259,9 +1406,11 @@ export function AdminPanel() {
                 </a>
                 <button
                   type="button"
-                  onClick={() =>
-                    startEditMember(member, activeTeamCategory.id)
-                  }
+                  onClick={() => {
+                    if (activeTeamCategory) {
+                      startEditMember(member, activeTeamCategory.id);
+                    }
+                  }}
                   aria-label={`Edit ${member.name}`}
                   className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[5px] border border-[#dcd4c3] bg-[#f6f0e4] text-[#1e1c19] hover:bg-[#ede5d4] dark:border-[#332e27] dark:bg-[#131210] dark:text-[#f3ede0] dark:hover:bg-[#26221d]"
                 >
@@ -1270,6 +1419,57 @@ export function AdminPanel() {
                 <button
                   type="button"
                   onClick={() => void handleDeleteMember(member)}
+                  aria-label={`Delete ${member.name}`}
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[5px] border border-[#ea4335]/35 bg-[#ea4335]/10 text-[#ea4335] hover:bg-[#ea4335] hover:text-white"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {tab === "team" && teamFilter === "archive" ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleArchiveMembers.map((member) => (
+            <div
+              key={member.id}
+              className="flex items-center justify-between gap-4 rounded-[8px] border border-[#dcd4c3] bg-[#f9f5ec] p-4 transition-all hover:border-[#bfb5a2] dark:border-[#2e2a24] dark:bg-[#1b1916] dark:hover:border-[#443d34]"
+            >
+              <div className="flex min-w-0 items-center gap-3.5">
+                <img
+                  src={member.image}
+                  alt={member.name}
+                  className="size-12 shrink-0 rounded-[6px] border border-[#dcd4c3] object-cover dark:border-[#332e27]"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-[3px] border border-[#dcd4c3] bg-[#f6f0e4] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5c554b] dark:border-[#332e27] dark:bg-[#131210] dark:text-[#9e9587]">
+                      {member.cohort}
+                    </span>
+                    <h3 className="truncate text-[14.5px] font-bold text-[#1e1c19] dark:text-[#f3ede0]">
+                      {member.name}
+                    </h3>
+                  </div>
+                  <p className="mt-0.5 truncate text-[12px] text-[#665f54] dark:text-[#9e9587]">
+                    {member.role} · {member.branch}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => startEditArchiveMember(member)}
+                  aria-label={`Edit ${member.name}`}
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[5px] border border-[#dcd4c3] bg-[#f6f0e4] text-[#1e1c19] hover:bg-[#ede5d4] dark:border-[#332e27] dark:bg-[#131210] dark:text-[#f3ede0] dark:hover:bg-[#26221d]"
+                >
+                  <Pencil className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteArchiveMember(member)}
                   aria-label={`Delete ${member.name}`}
                   className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[5px] border border-[#ea4335]/35 bg-[#ea4335]/10 text-[#ea4335] hover:bg-[#ea4335] hover:text-white"
                 >
@@ -1624,7 +1824,7 @@ export function AdminPanel() {
           </form>
         ) : null}
 
-        {tab === "team" ? (
+        {tab === "team" && teamFilter !== "archive" ? (
           <form onSubmit={handleSaveMember} className="space-y-5">
             <div>
               <label className={LABEL_CLASS}>Profile Photo</label>
@@ -1738,6 +1938,179 @@ export function AdminPanel() {
               >
                 <Check className="size-4" />
                 <span>{editingMember ? "Save Changes" : "Add Member"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="cursor-pointer rounded-[6px] border border-[#dcd4c3] px-4 py-2.5 text-[12px] font-semibold text-[#5c554b] hover:bg-[#ede5d4] dark:border-[#332e27] dark:text-[#9e9587] dark:hover:bg-[#26221d]"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {tab === "team" && teamFilter === "archive" ? (
+          <form onSubmit={handleSaveArchiveMember} className="space-y-5">
+            <div>
+              <label className={LABEL_CLASS}>Member Card Image *</label>
+              <ImageDropzone
+                value={archiveForm.image}
+                uploading={uploading}
+                hint="Auto-compressed to WebP & stored in Cloudflare R2"
+                onFile={(file) => void handleUpload(file, "media", "archive")}
+                onUrlChange={(url) =>
+                  setArchiveForm((prev) => ({ ...prev, image: url }))
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className={LABEL_CLASS}>Cohort / Term *</label>
+                <input
+                  required
+                  value={archiveForm.cohort}
+                  onChange={(e) =>
+                    setArchiveForm((prev) => ({
+                      ...prev,
+                      cohort: e.target.value,
+                    }))
+                  }
+                  placeholder="2025-26"
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Branch *</label>
+                <input
+                  required
+                  value={archiveForm.branch}
+                  onChange={(e) =>
+                    setArchiveForm((prev) => ({
+                      ...prev,
+                      branch: e.target.value,
+                    }))
+                  }
+                  placeholder="CSE / IT / ET / EE"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS}>Full Name *</label>
+              <input
+                required
+                value={archiveForm.name}
+                onChange={(e) =>
+                  setArchiveForm((prev) => ({ ...prev, name: e.target.value }))
+                }
+                placeholder="Prateek Srivastava"
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS}>Role *</label>
+              <input
+                required
+                value={archiveForm.role}
+                onChange={(e) =>
+                  setArchiveForm((prev) => ({ ...prev, role: e.target.value }))
+                }
+                placeholder="GDG Lead"
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS}>LinkedIn URL *</label>
+              <input
+                required
+                type="url"
+                value={archiveForm.linkedinHref}
+                onChange={(e) =>
+                  setArchiveForm((prev) => ({
+                    ...prev,
+                    linkedinHref: e.target.value,
+                  }))
+                }
+                placeholder="https://www.linkedin.com/in/..."
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <label className={LABEL_CLASS}>Instagram Post (optional)</label>
+                <input
+                  type="url"
+                  value={archiveForm.announcementUrl}
+                  onChange={(e) =>
+                    setArchiveForm((prev) => ({
+                      ...prev,
+                      announcementUrl: e.target.value,
+                    }))
+                  }
+                  placeholder="https://www.instagram.com/p/..."
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Slide #</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={archiveForm.slide}
+                  onChange={(e) =>
+                    setArchiveForm((prev) => ({
+                      ...prev,
+                      slide: e.target.value,
+                    }))
+                  }
+                  placeholder="1"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS}>GDG Accent</label>
+              <div className="flex items-center gap-2.5 pt-1">
+                {GDG_ACCENTS.map((c) => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    aria-label={c.label}
+                    onClick={() =>
+                      setArchiveForm((prev) => ({
+                        ...prev,
+                        accentColor: c.value,
+                      }))
+                    }
+                    style={{ backgroundColor: c.value }}
+                    className={cn(
+                      "size-7 cursor-pointer rounded-full border-2 transition-transform",
+                      archiveForm.accentColor === c.value
+                        ? "scale-110 border-[#1e1c19] dark:border-[#f3ede0]"
+                        : "border-transparent opacity-70 hover:opacity-100"
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={busy || uploading}
+                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-[#1e1c19] px-4 py-2.5 text-[12px] font-semibold tracking-[0.12em] text-[#f6f0e4] uppercase hover:bg-[#312d28] disabled:opacity-50 dark:bg-[#f3ede0] dark:text-[#131210] dark:hover:bg-[#e3dac7]"
+              >
+                <Check className="size-4" />
+                <span>
+                  {editingArchive ? "Save Changes" : "Add Archive Member"}
+                </span>
               </button>
               <button
                 type="button"
