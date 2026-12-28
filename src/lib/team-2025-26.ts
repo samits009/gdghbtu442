@@ -1,0 +1,68 @@
+export const TEAM_ANNOUNCEMENT = "https://www.instagram.com/p/DOLuGp2Ewn0/";
+
+export const CORE_TEAM_2025_26 = [
+  {
+    name: "Prateek Srivastava",
+    role: "GDG Lead",
+    branch: "ET",
+    image: "/images/team/2025-26/prateek-srivastava.webp",
+    linkedinHref: "https://www.linkedin.com/in/prateekxai/",
+    slide: 1,
+  },
+  {
+    name: "Lakshya Baranwal",
+    role: "Competitive Programming & AI/ML Lead",
+    branch: "IT",
+    image: "/images/team/2025-26/lakshya-baranwal.webp",
+    linkedinHref: "https://www.linkedin.com/in/lakshya-baranwal/",
+    slide: 2,
+  },
+  {
+    name: "Madhav Bansal",
+    role: "Web Lead",
+    branch: "IT",
+    image: "/images/team/2025-26/madhav-bansal.webp",
+    linkedinHref: "https://www.linkedin.com/in/madhav-bansal-44a1522bb/",
+    slide: 3,
+  },
+  {
+    name: "Kedar Dixit",
+    role: "Cyber Security & Embedded Systems Lead",
+    branch: "IT",
+    image: "/images/team/2025-26/kedar-dixit.webp",
+    linkedinHref: "https://www.linkedin.com/in/kedar-dixit-26b296334/",
+    slide: 4,
+  },
+  {
+    name: "Akshat Awasthi",
+    role: "Competitive Programming Lead",
+    branch: "CSE",
+    image: "/images/team/2025-26/akshat-awasthi.webp",
+    linkedinHref: "https://www.linkedin.com/in/awasthi-akshat/",
+    slide: 5,
+  },
+  {
+    name: "Harsh Agarwal",
+    role: "Android Lead",
+    branch: "IT",
+    image: "/images/team/2025-26/harsh-agrawal.webp",
+    linkedinHref: "https://www.linkedin.com/in/harsh-agrawal-47b460284/",
+    slide: 6,
+  },
+  {
+    name: "Naimish Kumar Pal",
+    role: "PR & Marketing",
+    branch: "EE",
+    image: "/images/team/2025-26/naimish-kumar-pal.webp",
+    linkedinHref: "https://www.linkedin.com/in/naimish-hbtu/",
+    slide: 7,
+  },
+  {
+    name: "Dushyant Singh",
+    role: "Event Management",
+    branch: "EE",
+    image: "/images/team/2025-26/dushyant-singh.webp",
+    linkedinHref: "https://www.linkedin.com/in/dushyant-singh-kushwaha/",
+    slide: 8,
+  },
+] as const;

@@ -32,7 +32,10 @@ const FOOTER_COLUMNS = [
   {
     title: "Team",
     barColor: "#ea4335",
-    links: [{ label: "Our Team", href: "/team" }],
+    links: [
+      { label: "Our Team", href: "/team" },
+      { label: "Team 2025–26", href: "/team/2025-26" },
+    ],
   },
   {
     title: "Contact",

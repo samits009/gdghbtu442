@@ -60,6 +60,12 @@ export function TeamPageView({ group }: { group: TeamCategoryId }) {
               </Link>
             );
           })}
+          <Link
+            href="/team/2025-26"
+            className="rounded-full border border-current px-4 py-2 text-[13px] font-semibold text-[#295ba8] hover:underline focus-visible:ring-2 dark:text-[#91bcff] sm:ml-auto"
+          >
+            Previous Team · 2025–26 →
+          </Link>
         </nav>
       </div>
 
