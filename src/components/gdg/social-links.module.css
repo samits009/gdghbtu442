@@ -1,0 +1,46 @@
+/* From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/smooth-crab-52
+   MIT License, Copyright (c) Praashoo7 (Prashant) */
+.links{
+  --tile:60px;--space:3.2px;
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;
+  width:calc(3 * var(--tile) + 6 * var(--space));height:calc(var(--tile) + 2 * var(--space));
+}
+.links::before{
+  content:"";position:absolute;inset:calc(var(--space) + 2px) calc(3 * var(--space) + 2px);
+  border-radius:10px;background:linear-gradient(180deg,#03a9f4,#cc39a4,#ffb5d2);
+  box-shadow:inset 0 0 var(--tile) 2px white;z-index:-1;
+}
+.links .social{
+  display:grid;place-items:center;width:var(--tile);height:var(--tile);
+  border:1px solid transparent;background:rgba(255,255,255,.596);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  transition:.4s ease-in-out,background-color .2s ease-in-out;color:var(--brand);
+}
+.social:first-child{border-radius:10px 0 0 10px}
+.social:last-of-type{border-radius:0 10px 10px 0}
+.social[data-brand="whatsapp"]{--brand:#0a9956}
+.social[data-brand="linkedin"]{--brand:#0a66c2}
+.social[data-brand="instagram"]{--brand:#cc39a4}
+.social svg{opacity:0;width:50%;height:auto;transition:opacity .2s ease-in-out}
+.prompt{
+  position:absolute;inset:0;width:100%;height:100%;display:grid;place-content:center;text-align:center;
+  font-size:11px;line-height:1.55;font-weight:bold;letter-spacing:.33em;text-transform:uppercase;
+  color:black;cursor:pointer;transition:opacity .4s ease-in-out;
+}
+.links:is(.open,:has(:focus-visible))::before{opacity:0}
+.links:is(.open,:has(:focus-visible)) .prompt{opacity:0;pointer-events:none}
+.links:is(.open,:has(:focus-visible)) .social{
+  margin:var(--space);border-radius:10px;box-shadow:0 4px 30px rgba(0,0,0,.1);
+  border-color:#ffffff4d;background:#fff3;
+}
+.links:is(.open,:has(:focus-visible)) svg{opacity:1}
+.links .social:is(:hover,:focus-visible){background:var(--brand);color:white}
+.social:focus-visible{outline:2px solid #4285f4;outline-offset:2px}
+:global(.dark) .links .social:not(:hover,:focus-visible){background:#ffffffcf}
+
+.compact{--tile:44px;--space:2px}
+.compact .prompt{font-size:10px;letter-spacing:.19em;line-height:1.35}
+@media(hover:none){
+  .prompt span{display:none}
+  .prompt::before{content:"Tap"}
+}

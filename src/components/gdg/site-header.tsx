@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { GdgLogo } from "@/components/gdg/gdg-logo";
-import { JoinChapterButton } from "@/components/gdg/join-chapter-button";
+import { SocialLinks } from "@/components/gdg/social-links";
 import { ThemeToggle } from "@/components/gdg/theme-toggle";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-4 md:flex lg:gap-5"
+          className="hidden items-center gap-2 md:flex min-[850px]:gap-4 lg:gap-5"
         >
           {NAV_ITEMS.map((item, index) => {
             const isActive =
@@ -56,11 +56,11 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-2.5 md:flex">
           <ThemeToggle />
-          <JoinChapterButton />
+          <SocialLinks compact />
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle className="size-10" />
+          <ThemeToggle />
           <button
             type="button"
             onClick={toggleSidebar}

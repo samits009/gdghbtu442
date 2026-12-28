@@ -17,7 +17,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { GdgLogo } from "@/components/gdg/gdg-logo";
-import { JoinChapterButton } from "@/components/gdg/join-chapter-button";
+import { SocialLinks } from "@/components/gdg/social-links";
 import { ThemeToggle } from "@/components/gdg/theme-toggle";
 import { NAV_ITEMS } from "@/lib/navigation";
 
@@ -91,9 +91,9 @@ export function MobileSidebar() {
 
       <SidebarFooter className="gap-3 bg-sidebar p-5">
         <ThemeToggle showLabel className="w-full" />
-        <JoinChapterButton
+        <SocialLinks
           onClick={handleNavigate}
-          className="w-full py-2.5 text-center"
+          className="mx-auto"
         />
         <p className="text-[10.5px] leading-relaxed tracking-[0.04em] text-muted-foreground">
           Harcourt Butler Technical University

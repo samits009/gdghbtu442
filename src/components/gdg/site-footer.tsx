@@ -1,6 +1,7 @@
+import { SOCIALS } from "@/lib/socials";
 import Link from "next/link";
 import { GdgLogo } from "@/components/gdg/gdg-logo";
-import { JoinChapterButton } from "@/components/gdg/join-chapter-button";
+import { SocialLinks } from "@/components/gdg/social-links";
 
 type FooterLink =
   | { readonly label: string; readonly href: string; readonly external: true }
@@ -37,18 +38,7 @@ const FOOTER_COLUMNS = [
   {
     title: "Contact",
     barColor: "#4285f4",
-    links: [
-      {
-        label: "WhatsApp",
-        href: "https://chat.whatsapp.com/HZHxCeLi1pvAVwNT3lXjE5",
-        external: true,
-      },
-      {
-        label: "Instagram",
-        href: "https://www.instagram.com/gdg.hbtu",
-        external: true,
-      },
-    ],
+    links: SOCIALS.map(({ label, href }) => ({ label, href, external: true as const })),
   },
 ] as const satisfies readonly FooterColumn[];
 
@@ -68,7 +58,7 @@ export function SiteFooter() {
               Google technologies.
             </p>
             <div className="pt-1">
-              <JoinChapterButton />
+              <SocialLinks />
             </div>
           </div>
 

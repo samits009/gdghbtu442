@@ -1,6 +1,8 @@
+/* From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/bright-dolphin-91
+   MIT License, Copyright (c) Yaya12085 (Yaya Mohamed) */
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import styles from "./theme-toggle.module.css";
 import { useTheme } from "@/components/gdg/theme-provider";
 import { cn } from "@/lib/utils";
 
@@ -18,21 +20,23 @@ export function ThemeToggle({
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={isDark}
+      aria-label="Dark mode"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-[2px] border border-[#d6cdbb] bg-[#f9f5ec] text-[#1e1c19] transition-colors hover:bg-[#ede5d4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] dark:border-[#332e27] dark:bg-[#1b1916] dark:text-[#f3ede0] dark:hover:bg-[#26221d]",
-        showLabel ? "h-10 px-3.5 text-[11.5px] font-semibold tracking-[0.12em] uppercase" : "size-9",
+        styles.toggle,
+        "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-3 focus-visible:outline-none",
         className
       )}
     >
-      {isDark ? (
-        <Sun className="size-4 text-[#fbbc05]" aria-hidden="true" />
-      ) : (
-        <Moon className="size-4 text-[#4285f4]" aria-hidden="true" />
+      <span className={styles.track} aria-hidden="true" />
+      {showLabel && (
+        <span className="text-[11.5px] font-semibold tracking-[0.12em] uppercase">
+          Dark mode
+        </span>
       )}
-      {showLabel ? <span>{isDark ? "Light Mode" : "Dark Mode"}</span> : null}
     </button>
   );
 }
