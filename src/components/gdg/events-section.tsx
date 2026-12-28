@@ -7,15 +7,17 @@ import {
 import { GDG_EVENTS, getEventHref } from "@/lib/events";
 
 const FEATURED_EVENTS: readonly AccordionGalleryItem[] = GDG_EVENTS.filter(
-  (event) => event.season === "2026"
+  (event) => ["Coming soon", "2027", "2026"].includes(event.season)
 ).map((event) => ({
   id: event.slug,
   image: event.image,
+  poster: "poster" in event && event.poster,
   label: event.name,
   subtitle: event.type,
-  meta: event.date,
+  meta: event.date.split(" · ")[0],
   description: event.about,
   href: getEventHref(event.slug),
+  registerHref: "registration" in event && event.registration === "both" ? event.link : undefined,
   accentColor: event.accentColor,
   alt: `${event.name} — GDG HBTU`,
 }));

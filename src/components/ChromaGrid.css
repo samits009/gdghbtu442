@@ -207,3 +207,44 @@ a.chroma-card:focus-visible {
   opacity: var(--chroma-border);
   transition-duration: 0.3s;
 }
+
+.chroma-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 6px 6px;
+}
+
+.chroma-media[data-poster] img {
+  object-fit: contain;
+}
+
+.chroma-details {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.chroma-action {
+  position: relative;
+
+  padding: 7px 12px;
+  border: 1px solid var(--chroma-muted);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.chroma-action:hover,
+.chroma-action:focus-visible {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.chroma-details:focus-visible,
+.chroma-action:focus-visible {
+  outline: 2px solid var(--chroma-ink);
+  outline-offset: 2px;
+}

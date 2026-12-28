@@ -16,6 +16,8 @@ export type AccordionGalleryItem = {
   readonly href?: string;
   readonly accentColor?: string;
   readonly alt?: string;
+  readonly poster?: boolean;
+  readonly registerHref?: string;
 };
 
 type AccordionGalleryProps = {
@@ -61,6 +63,7 @@ export function AccordionGallery({
             }
             onFocus={() => setActiveIndex(index)}
             onKeyDown={(event) => {
+              if (event.target !== event.currentTarget) return;
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 setActiveIndex(index);
@@ -73,29 +76,34 @@ export function AccordionGallery({
             }}
             className={cn(
               "group relative cursor-pointer overflow-hidden rounded-[6px] border bg-[#211e1a] outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              item.poster && isActive && "flex flex-col min-h-[410px] md:min-h-0",
               isActive
                 ? "h-[310px] border-[#b8ae9c] shadow-[0_14px_32px_rgba(38,30,18,0.14)] md:h-full md:flex-[4.2] dark:border-[#4c453a] dark:shadow-[0_16px_36px_rgba(0,0,0,0.5)]"
                 : "h-[68px] border-[#dcd4c3] md:h-full md:flex-1 dark:border-[#2e2a24]"
             )}
           >
-            <Image
-              src={item.image}
-              alt={item.alt ?? item.label}
-              fill
-              sizes="(max-width: 768px) 100vw, 55vw"
-              className={cn(
-                "object-cover transition-all duration-700 ease-out",
-                isActive
-                  ? "scale-100 opacity-100 grayscale-0"
-                  : cn(
-                      "scale-110 opacity-75",
-                      grayscale ? "grayscale-[75%]" : "grayscale-0"
-                    )
-              )}
-            />
+            <div className={item.poster && isActive ? "relative min-h-0 flex-1 bg-white" : "absolute inset-0"}>
+              <Image
+                src={item.image}
+                alt={item.alt ?? item.label}
+                fill
+                sizes="(max-width: 768px) 100vw, 55vw"
+                className={cn(
+                  "transition-all duration-700 ease-out",
+                  item.poster && isActive ? "object-contain" : "object-cover",
+                  isActive
+                    ? "scale-100 opacity-100 grayscale-0"
+                    : cn(
+                        "scale-110 opacity-75",
+                        grayscale ? "grayscale-[75%]" : "grayscale-0"
+                      )
+                )}
+              />
+            </div>
 
             <div
               className={cn(
+                item.poster && isActive && "hidden",
                 "pointer-events-none absolute inset-0 transition-opacity duration-500",
                 isActive
                   ? "bg-gradient-to-t from-[#161310]/92 via-[#161310]/38 to-[#161310]/10 opacity-100"
@@ -127,7 +135,8 @@ export function AccordionGallery({
 
             <div
               className={cn(
-                "absolute inset-x-0 bottom-0 flex flex-col justify-end p-5 transition-all duration-500 sm:p-6",
+                "flex flex-col justify-end p-5 transition-all duration-500 sm:p-6",
+                item.poster && isActive ? "shrink-0 translate-none!" : "absolute inset-x-0 bottom-0",
                 isActive
                   ? "translate-y-0 opacity-100 delay-100"
                   : "pointer-events-none translate-y-4 opacity-0"
@@ -162,13 +171,14 @@ export function AccordionGallery({
               ) : null}
 
               {item.href ? (
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap gap-2">
                   {item.href.startsWith("/") ? (
                     <Link
                       href={item.href}
                       onClick={(event) => event.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#f6f0e4]/30 bg-[#f6f0e4]/12 px-3 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-[#faf6ee] uppercase backdrop-blur-xs transition-colors hover:bg-[#f6f0e4] hover:text-[#1e1c19]"
+                      className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#f6f0e4]/30 bg-[#f6f0e4]/12 px-3 py-1.5 text-[11px] font-semibold tracking-[0.1em] text-[#faf6ee] uppercase transition-colors hover:bg-[#f6f0e4] hover:text-[#1e1c19]"
                     >
+                      {item.poster && isActive && <span aria-hidden="true" className="absolute inset-0" />}
                       <span>Event Details</span>
                       <ArrowUpRight className="size-3.5" />
                     </Link>
@@ -182,6 +192,17 @@ export function AccordionGallery({
                     >
                       <span>Event Details</span>
                       <ArrowUpRight className="size-3.5" />
+                    </a>
+                  )}
+                  {isActive && item.registerHref && (
+                    <a
+                      href={item.registerHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(event) => event.stopPropagation()}
+                      className="relative inline-flex items-center gap-1 rounded-[2px] bg-[#f6f0e4] px-3 py-1.5 text-[11px] font-semibold uppercase text-[#1e1c19] hover:bg-white"
+                    >
+                      Register Now <ArrowUpRight className="size-3.5" />
                     </a>
                   )}
                 </div>

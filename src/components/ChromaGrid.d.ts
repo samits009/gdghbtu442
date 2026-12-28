@@ -1,10 +1,12 @@
 export type ChromaGridItem = {
   readonly image: string;
+  readonly poster?: boolean;
   readonly title?: string;
   readonly subtitle?: string;
   readonly accent?: string;
   readonly borderColor?: string;
   readonly url?: string;
+  readonly actions?: readonly { readonly href: string; readonly label: string }[];
   readonly alt?: string;
 };
 

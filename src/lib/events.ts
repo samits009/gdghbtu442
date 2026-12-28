@@ -1,4 +1,6 @@
-export type EventSeason = "2026" | "2025" | "2024";
+import { SOCIALS } from "@/lib/socials";
+
+export type EventSeason = "Coming soon" | "2027" | "2026" | "2025" | "2024";
 
 export type EventDetail = {
   readonly schedule?: string;
@@ -15,6 +17,10 @@ export type GdgEvent = {
   readonly image: string;
   readonly about: string;
   readonly link: string;
+  readonly registrationLabel?: string;
+  readonly poster?: boolean;
+  readonly registration?: "details" | "both";
+  readonly instagramPost?: string;
   readonly season: EventSeason;
   readonly type: string;
   readonly accentColor: string;
@@ -23,7 +29,83 @@ export type GdgEvent = {
 
 export const GDG_EVENTS = [
   {
+    slug: "iicpc-codefest-2027",
+    poster: true,
+    name: "IICPC Codefest 2027",
+    date: "Jan 31, 2027",
+    image: "/images/events/iicpc-codefest-2027.png",
+    about: "Registration is open for IICPC Codefest 2027. Take the prelims on campus at HBTU Kanpur.",
+    link: "https://codefest.iicpc.com/register",
+    registration: "both",
+    instagramPost: "https://www.instagram.com/p/DhS6WvsTXm0/",
+    season: "2027",
+    type: "Prelims",
+    accentColor: "#f76614",
+    details: {
+      schedule: "Stage 01 · Prelims · January 31, 2027",
+      venue: "HBTU Kanpur · External Centre",
+      format: "Competitive programming",
+      organizer: "IICPC",
+      description: [
+        "Registrations for IICPC Codefest 2027 are now open! HBTU Kanpur is an external centre, so students can compete from our own campus.",
+        "Test your problem-solving skills against programmers taking part at more than 60 centres worldwide.",
+        "For help with registration or participation, contact the GDG HBTU team.",
+      ],
+    },
+  },
+  {
+    slug: "craft-n-code-up",
+    name: "Craft N Code – Uttar Pradesh State Qualifier",
+    date: "Jan 10, 2027 · 11:59 PM IST",
+    image: "/images/events/craft-n-code-up.png",
+    poster: true,
+    about: "Teams of 2–4 students from colleges in Uttar Pradesh can compete for a place in the national finals.",
+    link: "https://unstop.com/hackathons/craft-n-code-up-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technology-iiit-bhu-1730325",
+    registration: "both",
+    registrationLabel: "Register Now",
+    instagramPost: "https://www.instagram.com/d3fest.iiitbh/p/DhcZO63xkap/",
+    season: "2027",
+    type: "Qualifier",
+    accentColor: "#ff8500",
+    details: {
+      schedule: "Register and submit by January 10, 2027 at 11:59 PM IST",
+      venue: "Online prelims · Finals at IIIT Bhubaneswar, Odisha",
+      format: "Teams of 2–4 · ₹299 per team",
+      organizer: "IIIT Bhubaneswar",
+      description: [
+        "The Uttar Pradesh State Qualifier is open only to students studying at colleges in Uttar Pradesh.",
+        "Stage 1 — Form a team of 2–4, develop a technology-based solution and submit it through Unstop. Registration costs ₹299 per team. Both registration and submission close on January 10, 2027 at 11:59 PM IST.",
+        "Stage 2 — Qualifying teams will compete in person at the national hackathon finals on February 5–6, 2027 at IIIT Bhubaneswar, Odisha. Present your solution, meet fellow developers and compete for prizes worth ₹50,000.",
+        "Teams with valid submissions receive participation certificates and recognition.",
+      ],
+    },
+  },
+  {
+    slug: "zenith",
+    name: "ZENITH",
+    date: "Coming soon",
+    image: "/images/events/zenith.webp",
+    poster: true,
+    about: "Join HBTU alumni online to hear about the decisions and work behind their achievements.",
+    link: "https://www.instagram.com/gdg.hbtu/p/DhdR6Ikzm3i/",
+    instagramPost: "https://www.instagram.com/gdg.hbtu/p/DhdR6Ikzm3i/",
+    season: "Coming soon",
+    type: "Alumni Series",
+    accentColor: "#ea4335",
+    details: {
+      schedule: "Session dates to be announced",
+      format: "Online sessions",
+      organizer: "GDG HBTU",
+      description: [
+        "ZENITH brings HBTU alumni and students together for a series of online conversations. Alumni will share what it took to reach their goals and what they learned along the way.",
+        "GDG HBTU announced the series on December 27, 2026. Follow the chapter on Instagram for speaker announcements and session dates.",
+      ],
+    },
+  },
+  {
     slug: "devfest-kanpur-2026",
+    instagramPost: "https://www.instagram.com/p/Dg9fVsuE_6V/",
+    registration: "details",
     name: "DevFest Kanpur 2026",
     date: "Nov 22, 2026",
     image: "/images/events/devfest-kanpur-2026.webp",
@@ -47,6 +129,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "indiamart-connect-agentic-ai",
+    instagramPost: "https://www.instagram.com/p/DcG62yGT34A/",
     name: "IndiaMART Connect: Agentic AI & Hands-on Workshop",
     date: "Aug 18, 2026",
     image: "/images/events/agentic-ai-indiamart.jpeg",
@@ -69,6 +152,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "icpc-and-beyond-2026",
+    instagramPost: "https://www.instagram.com/p/DaFdis3zy3P/",
     name: "ICPC and Beyond 2026",
     date: "Jun 28, 2026",
     image: "/images/events/icpc-and-beyond-2026.webp",
@@ -91,6 +175,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "summer-bootcamp-2026",
+    instagramPost: "https://www.instagram.com/p/DZfreBWTpMp/",
     name: "GDG HBTU Summer Bootcamp 2026",
     date: "Jun 14, 2026",
     image: "/images/events/summer-bootcamp-2026.jpeg",
@@ -113,6 +198,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "framework-1-0",
+    instagramPost: "https://www.instagram.com/reel/DXBKy-Hyucg/",
     name: "Framework 1.0 – Flutter Kanpur × GDG HBTU",
     date: "Dec 29, 2025",
     image: "/images/events/framework-1-0.jpeg",
@@ -135,6 +221,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "kodeklash-25",
+    instagramPost: "https://www.instagram.com/p/DQpR0ymE5qH/",
     name: "KodeKlash'25 – A National Level Hackathon!",
     date: "Nov 14, 2025",
     image: "/images/events/kodeklash.webp",
@@ -190,6 +277,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "techathon-2-0",
+    instagramPost: "https://www.instagram.com/p/DGD68V2Tub6/",
     name: "Techathon 2.0",
     date: "Feb 22, 2025",
     image: "/images/events/gdg-default-event.webp",
@@ -212,6 +300,7 @@ export const GDG_EVENTS = [
   },
   {
     slug: "protocol-py-2024",
+    instagramPost: "https://www.instagram.com/p/DCCjGODT9Ir/",
     name: "Protocol-Py",
     date: "Nov 12, 2024",
     image: "/images/events/gdg-default-event.webp",
@@ -263,4 +352,15 @@ export function getEventHref(slug: string): string {
 
 export function getEventBySlug(slug: string): GdgEvent | undefined {
   return GDG_EVENTS.find((event) => event.slug === slug);
+}
+
+export function getEventActions(event: GdgEvent, placement: "card" | "details") {
+  const instagram = event.instagramPost
+    ? { href: event.instagramPost, label: "View Post" }
+    : { href: SOCIALS.find((social) => social.brand === "instagram")!.href, label: "GDG Instagram" };
+
+  if (event.registration === "both" || event.registration === placement) {
+    return [{ href: event.link, label: event.registrationLabel ?? "Register" }, instagram];
+  }
+  return [instagram];
 }

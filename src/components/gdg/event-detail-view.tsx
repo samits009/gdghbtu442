@@ -7,13 +7,14 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
-import type { GdgEvent } from "@/lib/events";
+import { getEventActions, type GdgEvent } from "@/lib/events";
 
 type EventDetailViewProps = {
   readonly event: GdgEvent;
 };
 
 export function EventDetailView({ event }: EventDetailViewProps) {
+  const actions = getEventActions(event, "details");
   const details = event.details;
   const paragraphs =
     details?.description && details.description.length > 0
@@ -130,16 +131,19 @@ export function EventDetailView({ event }: EventDetailViewProps) {
             </div>
           </section>
 
-          <div className="mt-8">
-            <a
-              href={event.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-[3px] bg-[#1e1c19] px-5 py-3 text-[12px] font-semibold tracking-[0.12em] text-[#f6f0e4] uppercase transition-colors hover:bg-[#312d28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f0e4] dark:bg-[#f3ede0] dark:text-[#131210] dark:hover:bg-[#e3dac7] dark:focus-visible:ring-offset-[#131210]"
-            >
-              <span>Register</span>
-              <ArrowUpRight className="size-4" />
-            </a>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {actions.map((action) => (
+                <a
+                  key={action.href}
+                  href={action.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-[3px] bg-[#1e1c19] px-5 py-3 text-[12px] font-semibold tracking-[0.12em] text-[#f6f0e4] uppercase transition-colors hover:bg-[#312d28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f0e4] dark:bg-[#f3ede0] dark:text-[#131210] dark:hover:bg-[#e3dac7] dark:focus-visible:ring-offset-[#131210]"
+                >
+                  <span>{action.label}</span>
+                  <ArrowUpRight className="size-4" />
+                </a>
+            ))}
           </div>
         </div>
 

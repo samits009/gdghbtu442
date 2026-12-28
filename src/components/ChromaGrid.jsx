@@ -117,7 +117,9 @@ export const ChromaGrid = ({
   const settingsRef = useRef(null);
   const placeRef = useRef(null);
   const data = items?.length ? items : DEFAULT_ITEMS;
-  settingsRef.current = { damping, fadeOut, spotlight: reveal !== 'card' };
+  useLayoutEffect(() => {
+    settingsRef.current = { damping, fadeOut, spotlight: reveal !== 'card' };
+  }, [damping, fadeOut, reveal]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -241,7 +243,7 @@ export const ChromaGrid = ({
           const body = (
             <>
               <span className="chroma-wash" aria-hidden="true" />
-              <div className="chroma-media" data-chroma-area="">
+              <div className="chroma-media" data-poster={item.poster || undefined} data-chroma-area="">
                 <img className="chroma-mono" src={item.image} alt={item.alt ?? item.title ?? ''} loading="lazy" />
                 <img className="chroma-color" src={item.image} alt="" aria-hidden="true" loading="lazy" />
                 <span className="chroma-media-rim" aria-hidden="true" />
@@ -257,6 +259,29 @@ export const ChromaGrid = ({
             </>
           );
           const isInternal = typeof item.url === 'string' && item.url.startsWith('/');
+          if (isInternal && item.actions?.length) {
+            return (
+              <article key={key} className="chroma-card" data-chroma-area="" style={cardStyle}>
+                <Link className="chroma-details" href={item.url}>
+                  {body}
+                </Link>
+                <div className="chroma-actions">
+                  {item.actions.map(action => (
+                    <a
+                      key={action.href}
+                      className="chroma-action"
+                      href={action.href}
+                      aria-label={`${action.label} — ${item.title}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {action.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+              </article>
+            );
+          }
           return item.url ? (
             isInternal ? (
               <Link

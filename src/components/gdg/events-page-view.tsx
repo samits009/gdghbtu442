@@ -3,25 +3,17 @@
 import { useState } from "react";
 import ChromaGrid, { type ChromaGridItem } from "@/components/ChromaGrid";
 import { useTheme } from "@/components/gdg/theme-provider";
-import { GDG_EVENTS, getEventHref, type EventSeason } from "@/lib/events";
+import { GDG_EVENTS, getEventHref, getEventActions, type EventSeason } from "@/lib/events";
 import { cn } from "@/lib/utils";
 
 type EventsFilter = "all" | EventSeason;
 
 const FILTER_TABS = [
   { id: "all", label: `All Events (${GDG_EVENTS.length})` },
-  {
-    id: "2026",
-    label: `2026 (${GDG_EVENTS.filter((e) => e.season === "2026").length})`,
-  },
-  {
-    id: "2025",
-    label: `2025 (${GDG_EVENTS.filter((e) => e.season === "2025").length})`,
-  },
-  {
-    id: "2024",
-    label: `2024 (${GDG_EVENTS.filter((e) => e.season === "2024").length})`,
-  },
+  ...Array.from(new Set(GDG_EVENTS.map((event) => event.season)), (id) => ({
+    id,
+    label: `${id} (${GDG_EVENTS.filter((event) => event.season === id).length})`,
+  })),
 ] as const satisfies readonly {
   readonly id: EventsFilter;
   readonly label: string;
@@ -38,10 +30,12 @@ export function EventsPageView() {
 
   const items: ChromaGridItem[] = filteredEvents.map((event) => ({
     image: event.image,
+    poster: "poster" in event && event.poster,
     title: event.name,
     subtitle: `${event.type} · ${event.date}`,
     accent: event.accentColor,
     url: getEventHref(event.slug),
+    actions: getEventActions(event, "card"),
     alt: `${event.name} — GDG HBTU`,
   }));
 
@@ -55,7 +49,7 @@ export function EventsPageView() {
               aria-hidden="true"
             />
             <span className="font-mono text-[12px] font-semibold tracking-[0.14em] text-[#7a7265] uppercase dark:text-[#9e9587]">
-              GDG HBTU · EVENTS ARCHIVE
+              GDG HBTU · EVENTS
             </span>
           </div>
           <h1 className="font-serif text-[32px] font-bold tracking-[-0.015em] text-[#1e1c19] sm:text-[42px] dark:text-[#f3ede0]">
