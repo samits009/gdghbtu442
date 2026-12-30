@@ -18,6 +18,7 @@ type EventPayload = {
   accentColor?: string;
   sortOrder?: number;
   details?: {
+    sessionTitle?: string;
     schedule?: string;
     venue?: string;
     format?: string;
@@ -92,6 +93,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
   let detailsJson: string | null = null;
   if (body.details) {
     const cleaned = {
+      ...(body.details.sessionTitle?.trim()
+        ? { sessionTitle: body.details.sessionTitle.trim() }
+        : {}),
       ...(body.details.schedule?.trim()
         ? { schedule: body.details.schedule.trim() }
         : {}),

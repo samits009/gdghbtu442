@@ -1,6 +1,7 @@
 export type EventSeason = "Coming soon" | "2027" | "2026" | "2025" | "2024";
 
 export type EventDetail = {
+  readonly sessionTitle?: string;
   readonly schedule?: string;
   readonly venue?: string;
   readonly format?: string;
@@ -95,9 +96,10 @@ export const GDG_EVENTS = [
     link: "https://meet.google.com/njn-vuqa-afs",
     instagramPost: "https://www.instagram.com/gdg.hbtu/p/DhidlAjT-11/",
     season: "2027",
-    type: "Alumni Series",
+    type: "Session 1",
     accentColor: "#ea4335",
     details: {
+      sessionTitle: "From Campus to Corporate with Raj Gautam",
       schedule: "Saturday, Jan 2, 2027 · 5:00 PM IST",
       venue: "Google Meet",
       format: "Online conversation and live Q&A",

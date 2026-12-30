@@ -59,6 +59,7 @@ type EventFormState = {
   about: string;
   link: string;
   instagramPost: string;
+  sessionTitle: string;
   schedule: string;
   venue: string;
   format: string;
@@ -79,6 +80,7 @@ const EMPTY_EVENT_FORM: EventFormState = {
   about: "",
   link: "",
   instagramPost: "",
+  sessionTitle: "",
   schedule: "",
   venue: "",
   format: "",
@@ -709,6 +711,7 @@ export function AdminPanel() {
         .filter(Boolean);
 
       const hasDetails =
+        Boolean(eventForm.sessionTitle.trim()) ||
         Boolean(eventForm.schedule.trim()) ||
         Boolean(eventForm.venue.trim()) ||
         Boolean(eventForm.format.trim()) ||
@@ -732,6 +735,7 @@ export function AdminPanel() {
           instagramPost: eventForm.instagramPost || null,
           details: hasDetails
             ? {
+                sessionTitle: eventForm.sessionTitle,
                 schedule: eventForm.schedule,
                 venue: eventForm.venue,
                 format: eventForm.format,
@@ -785,6 +789,7 @@ export function AdminPanel() {
       about: event.about,
       link: event.link ?? "",
       instagramPost: event.instagramPost ?? "",
+      sessionTitle: event.details?.sessionTitle ?? "",
       schedule: event.details?.schedule ?? "",
       venue: event.details?.venue ?? "",
       format: event.details?.format ?? "",
@@ -1727,6 +1732,20 @@ export function AdminPanel() {
                 Event Detail Page Info (Optional)
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="session-title">Session title</label>
+                  <input
+                    id="session-title"
+                    value={eventForm.sessionTitle}
+                    onChange={(e) =>
+                      setEventForm((prev) => ({
+                        ...prev,
+                        sessionTitle: e.target.value,
+                      }))
+                    }
+                    className={INPUT_CLASS}
+                  />
+                </div>
                 <div>
                   <label className={LABEL_CLASS}>Schedule</label>
                   <input

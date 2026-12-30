@@ -105,7 +105,7 @@ export function EventDetailView({ event: initialEvent }: EventDetailViewProps) {
               aria-hidden="true"
             />
             <span className="font-mono text-[11.5px] font-semibold tracking-[0.12em] text-[#7a7265] uppercase dark:text-[#9e9587]">
-              {event.season} · {event.type}
+              {event.season} · {details?.sessionTitle ? event.name : event.type}
             </span>
           </div>
         </div>
@@ -115,6 +115,17 @@ export function EventDetailView({ event: initialEvent }: EventDetailViewProps) {
             <h1 className="font-serif text-[28px] font-bold leading-[1.16] tracking-[-0.015em] text-[#1e1c19] sm:text-[36px] lg:text-[42px] dark:text-[#f3ede0]">
               {event.name}
             </h1>
+
+            {details?.sessionTitle && (
+              <h2 className="mt-4 border-l-2 pl-3" style={{ borderColor: event.accentColor }}>
+                <span className="block font-mono text-xs font-semibold tracking-widest text-[#665f54] dark:text-[#b7aea0]">
+                  {event.type}
+                </span>
+                <span className="mt-1 block text-xl font-semibold leading-tight text-[#1e1c19] sm:text-2xl dark:text-[#f3ede0]">
+                  {details.sessionTitle}
+                </span>
+              </h2>
+            )}
 
             {actions.length > 0 ? (
               <div className="mt-4 flex flex-wrap gap-2.5 lg:hidden">
@@ -168,7 +179,7 @@ export function EventDetailView({ event: initialEvent }: EventDetailViewProps) {
                   aria-hidden="true"
                 />
                 <h2 className="font-mono text-[11.5px] font-semibold tracking-[0.14em] text-[#7a7265] uppercase dark:text-[#9e9587]">
-                  About the Event
+                  {details?.sessionTitle ? "About the Session" : "About the Event"}
                 </h2>
               </div>
 
