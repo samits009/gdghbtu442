@@ -5,7 +5,8 @@ import ProfileCard from "@/components/ProfileCard";
 import { DraftingLabel } from "@/components/gdg/drafting-label";
 import { useTheme } from "@/components/gdg/theme-provider";
 import { type TeamCategoryId } from "@/lib/site-data";
-import { useLiveTeam } from "@/lib/live-data";
+import { TeamYearLinks } from "@/components/gdg/team-year-links";
+import { useLiveTeam, useLiveTeamArchive } from "@/lib/live-data";
 import { cn } from "@/lib/utils";
 
 function extractHandle(url: string): string {
@@ -16,6 +17,7 @@ function extractHandle(url: string): string {
 export function TeamPageView({ group }: { group: TeamCategoryId }) {
   const { isDark } = useTheme();
   const categories = useLiveTeam();
+  const cohorts = useLiveTeamArchive();
   const active = categories.find((category) => category.id === group);
   if (!active) return null;
 
@@ -53,12 +55,9 @@ export function TeamPageView({ group }: { group: TeamCategoryId }) {
               </Link>
             );
           })}
-          <Link
-            href="/team/archive"
-            className="rounded-full border border-[#d6cdbb] bg-[#f9f5ec] px-4 py-2 text-[13px] font-semibold text-[#1e1c19] transition-colors hover:border-[#b8ae9c] hover:bg-[#efe8d8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] sm:ml-auto dark:border-[#332e27] dark:bg-[#1b1916] dark:text-[#f3ede0] dark:hover:border-[#494238] dark:hover:bg-[#24211c]"
-          >
-            Past Teams →
-          </Link>
+          <div className="flex flex-wrap gap-2 sm:ml-auto">
+            <TeamYearLinks cohorts={cohorts} />
+          </div>
         </nav>
       </div>
 

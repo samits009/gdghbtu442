@@ -2025,9 +2025,8 @@ export function AdminPanel() {
             </div>
 
             <div>
-              <label className={LABEL_CLASS}>LinkedIn URL *</label>
+              <label className={LABEL_CLASS}>LinkedIn URL (optional)</label>
               <input
-                required
                 type="url"
                 value={archiveForm.linkedinHref}
                 onChange={(e) =>

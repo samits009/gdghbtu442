@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { TeamArchiveView } from "@/components/gdg/team-archive-view";
 
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function TeamArchivePage() {
-  return <TeamArchiveView />;
+  return (
+    <Suspense fallback={<p className="p-10">Loading team archive…</p>}>
+      <TeamArchiveView />
+    </Suspense>
+  );
 }

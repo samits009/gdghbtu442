@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { DraftingLabel } from "@/components/gdg/drafting-label";
 import { useLiveTeamArchive } from "@/lib/live-data";
 import { cn } from "@/lib/utils";
+import { TeamYearLinks } from "@/components/gdg/team-year-links";
 
 function LinkedInIcon() {
   return (
@@ -20,13 +22,18 @@ function LinkedInIcon() {
   );
 }
 
+const classYearByCohort: Readonly<Record<string, string>> = {
+  "2024-25": "'26",
+  "2025-26": "'27",
+};
+
 function formatCohortLabel(cohort: string): string {
   return cohort.replace("-", "–");
 }
 
 export function TeamArchiveView() {
   const cohorts = useLiveTeamArchive();
-  const [selectedCohort, setSelectedCohort] = useState<string>("");
+  const selectedCohort = useSearchParams().get("year");
 
   const active =
     cohorts.find((c) => c.cohort === selectedCohort) ?? cohorts[0];
@@ -69,37 +76,26 @@ export function TeamArchiveView() {
           ) : null}
         </div>
 
-        {cohorts.length > 1 ? (
-          <div
-            role="tablist"
-            aria-label="Archived team cohorts"
-            className="mt-6 flex flex-wrap items-center gap-2"
+        <nav
+          aria-label="Team years"
+          className="mt-6 flex flex-wrap items-center gap-2"
+        >
+          <Link
+            href="/team"
+            className="mr-2 py-2 text-[13px] font-semibold text-[#4a443c] hover:underline dark:text-[#b7aea0]"
           >
-            {cohorts.map((cohort) => {
-              const isSelected = cohort.cohort === active.cohort;
-              return (
-                <button
-                  key={cohort.cohort}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedCohort(cohort.cohort)}
-                  className={cn(
-                    "cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4]",
-                    isSelected
-                      ? "border-[#4285f4] bg-[#4285f4] text-[#faf7f0]"
-                      : "border-[#d6cdbb] bg-[#f9f5ec] text-[#4a443c] hover:bg-[#efe8d8] dark:border-[#332e27] dark:bg-[#1b1916] dark:text-[#b7aea0] dark:hover:bg-[#24211c]"
-                  )}
-                >
-                  {formatCohortLabel(cohort.cohort)} ({cohort.members.length})
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
+            ← Current Team
+          </Link>
+          <TeamYearLinks cohorts={cohorts} selected={active.cohort} />
+        </nav>
       </div>
 
-      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul
+        className={cn(
+          "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3",
+          active.members.length % 3 !== 0 && "xl:grid-cols-4"
+        )}
+      >
         {active.members.map((member) => {
           const slideHref =
             member.announcementUrl && member.slide
@@ -107,13 +103,13 @@ export function TeamArchiveView() {
               : member.announcementUrl;
 
           const cardImage = (
-            <div className="overflow-hidden rounded-[6px] bg-[#ede5d4]/55 dark:bg-[#131210]">
+            <div className="mx-auto mt-3 aspect-square w-3/4 max-w-[220px] overflow-hidden rounded-full bg-[#ede5d4]/55 dark:bg-[#131210]">
               <img
                 src={member.image}
                 alt={`${member.name} — ${member.role}`}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[1440/1533] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
             </div>
           );
@@ -144,7 +140,7 @@ export function TeamArchiveView() {
                       style={{ backgroundColor: member.accentColor }}
                       aria-hidden="true"
                     />
-                    <h2 className="truncate text-[16px] font-bold text-[#1e1c19] dark:text-[#f3ede0]">
+                    <h2 className="break-words text-[16px] font-bold text-[#1e1c19] dark:text-[#f3ede0]">
                       {member.name}
                     </h2>
                   </div>
@@ -155,18 +151,20 @@ export function TeamArchiveView() {
 
                 <div className="mt-4 flex items-center justify-between border-t border-[#e5dece] pt-3 dark:border-[#2a2620]">
                   <span className="font-mono text-[11px] font-semibold tracking-[0.1em] text-[#7a7265] uppercase dark:text-[#9e9587]">
-                    {member.branch}
+                    {member.branch}{classYearByCohort[member.cohort]}
                   </span>
 
-                  <a
-                    href={member.linkedinHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${member.name} LinkedIn profile`}
-                    className="inline-flex size-8 items-center justify-center rounded-[4px] bg-[#0a66c2] text-white transition-transform duration-150 hover:scale-105 hover:bg-[#08529c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4]"
-                  >
-                    <LinkedInIcon />
-                  </a>
+                  {member.linkedinHref ? (
+                    <a
+                      href={member.linkedinHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} LinkedIn profile`}
+                      className="inline-flex size-8 items-center justify-center rounded-[4px] bg-[#0a66c2] text-white transition-transform duration-150 hover:scale-105 hover:bg-[#08529c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4]"
+                    >
+                      <LinkedInIcon />
+                    </a>
+                  ) : null}
                 </div>
               </div>
             </li>

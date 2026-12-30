@@ -55,11 +55,11 @@ export async function onRequestPost({ request, env }: PagesContext) {
     ? String(body.announcementUrl).trim()
     : null;
 
-  if (!cohort || !name || !role || !branch || !image || !linkedinHref) {
+  if (!cohort || !name || !role || !branch || !image) {
     return json(
       {
         error:
-          "cohort, name, role, branch, image, and linkedinHref are required",
+          "cohort, name, role, branch, and image are required",
       },
       400
     );
