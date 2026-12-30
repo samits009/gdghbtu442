@@ -89,7 +89,7 @@ export const GDG_EVENTS = [
     name: "ZENITH",
     date: "Jan 2, 2027 · 5:00 PM IST",
     isoDate: "2027-01-02",
-    image: "/images/events/zenith-raj-gautam.webp",
+    image: "/api/assets/events/zenith-raj-gautam.webp",
     poster: true,
     about:
       "Join Raj Gautam for an online conversation about working in DevOps, followed by a live Q&A on software engineering careers.",

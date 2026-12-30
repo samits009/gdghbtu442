@@ -1,6 +1,6 @@
 UPDATE events
 SET date = 'Jan 2, 2027 · 5:00 PM IST',
-    image = '/images/events/zenith-raj-gautam.webp',
+    image = '/api/assets/events/zenith-raj-gautam.webp',
     poster = 1,
     iso_date = '2027-01-02',
     about = 'Join Raj Gautam for an online conversation about working in DevOps, followed by a live Q&A on software engineering careers.',
