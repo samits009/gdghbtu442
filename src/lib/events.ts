@@ -86,22 +86,26 @@ export const GDG_EVENTS = [
   {
     slug: "zenith",
     name: "ZENITH",
-    date: "Coming soon",
-    image: "/api/assets/events/zenith.webp",
+    date: "Jan 2, 2027 · 5:00 PM IST",
+    isoDate: "2027-01-02",
+    image: "/images/events/zenith-raj-gautam.webp",
     poster: true,
     about:
-      "Join HBTU alumni online to hear about the decisions and work behind their achievements.",
-    instagramPost: "https://www.instagram.com/gdg.hbtu/p/DhdR6Ikzm3i/",
-    season: "Coming soon",
+      "Join Raj Gautam for an online conversation about working in DevOps, followed by a live Q&A on software engineering careers.",
+    link: "https://meet.google.com/njn-vuqa-afs",
+    instagramPost: "https://www.instagram.com/gdg.hbtu/p/DhidlAjT-11/",
+    season: "2027",
     type: "Alumni Series",
     accentColor: "#ea4335",
     details: {
-      schedule: "Session dates to be announced",
-      format: "Online sessions",
+      schedule: "Saturday, Jan 2, 2027 · 5:00 PM IST",
+      venue: "Google Meet",
+      format: "Online conversation and live Q&A",
       organizer: "GDG HBTU",
       description: [
-        "ZENITH brings HBTU alumni and students together for a series of online conversations. Alumni will share what it took to reach their goals and what they learned along the way.",
-        "GDG HBTU announced the series on December 27, 2026. Follow the chapter on Instagram for speaker announcements and session dates.",
+        "ZENITH brings HBTU students together with alumni and industry professionals to talk about their careers. In “From Campus to Corporate,” Raj Gautam (HBTU Class of 2024) will share his experience working in DevOps and discuss career opportunities in software engineering.",
+        "Raj is a DevOps Engineer 1 at CSG International (Netcracker). He previously interned as a software development engineer at Material Depot (YC W22) and mentored learners at Great Learning.",
+        "Bring your questions about internships, the day-to-day work of a DevOps engineer, or how to choose a career path. Raj will take questions live on Google Meet.",
       ],
     },
   },
@@ -389,7 +393,10 @@ export function getEventActions(event: GdgEvent): readonly EventAction[] {
   const actions: EventAction[] = [];
 
   if (event.link && event.link !== event.instagramPost) {
-    actions.push({ href: event.link, label: "Register" });
+    const label = event.link.startsWith("https://meet.google.com/")
+      ? "Join Google Meet"
+      : "Register";
+    actions.push({ href: event.link, label });
   }
 
   if (event.instagramPost) {
